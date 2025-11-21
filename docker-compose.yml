@@ -1,0 +1,13 @@
+version: "3.9"
+
+services:
+  discord-webhook:
+    build:
+      context: ./webhook
+    env_file:
+      - .env
+    environment:
+      N8N_WEBHOOK_URL: ${N8N_WEBHOOK_URL:-https://n8n.tartanpd.org/webhook/jerry-bot}
+      DISCORD_BOT_TOKEN: ${DISCORD_BOT_TOKEN:?DISCORD_BOT_TOKEN is required}
+    restart: unless-stopped
+

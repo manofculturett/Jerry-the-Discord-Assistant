@@ -1,0 +1,599 @@
+{
+  "name": "Jerry - Discord Gemini Assistant",
+  "nodes": [
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{$json[\"hasImage\"]}}"
+            }
+          ]
+        }
+      },
+      "id": "07e20cdf-3582-4dce-afef-739ccbd2be10",
+      "name": "Has Image?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        -128,
+        -128
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{$json[\"imageUrl\"]}}",
+        "responseFormat": "file",
+        "options": {}
+      },
+      "id": "0f8d7337-6254-47cf-b2be-bd331d4cb414",
+      "name": "Download Image",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 2,
+      "position": [
+        112,
+        -112
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "message",
+        "guildId": {
+          "__rl": true,
+          "value": "1439912523540201585",
+          "mode": "id"
+        },
+        "sendTo": "user",
+        "userId": {
+          "__rl": true,
+          "value": "552597649224761402",
+          "mode": "list",
+          "cachedResultName": "tartanpd"
+        },
+        "content": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        736,
+        256
+      ],
+      "id": "739b1290-01e7-4941-89d3-6095e83153b5",
+      "name": "Send a message",
+      "webhookId": "ff6d2eca-cfab-43d1-8348-d820dd4b5dd9",
+      "credentials": {
+        "discordOAuth2Api": {
+          "id": "PektOgz6p3lUk1P2",
+          "name": "Discord account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "data",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        288,
+        -96
+      ],
+      "id": "89598d72-954c-4fb3-b2de-5567924ab1e5",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -592,
+        0
+      ],
+      "id": "c75495a9-f155-47d9-874b-6e555def8774",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://vision.googleapis.com/v1/images:annotate?key=AIzaSyA8GJXYLWHvKEXk4odXi4yhi1ZPsZAGO3Y",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        480,
+        16
+      ],
+      "id": "52774f5d-411b-42b3-845d-46a50705396b",
+      "name": "Gemini Vision"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        496,
+        -176
+      ],
+      "id": "beacc8b9-08ac-4970-93c3-f3534b1ae222",
+      "name": "Analyze an image",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "sDg76jQnCivEJwOO",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.clean_content }}{{ $json.body.attachments[0].url }}",
+        "options": {
+          "systemMessage": "You are Jerry, a helpful personal assistant living in Discord. You can help with chat, questions, and manage the user's calendar and tasks by using tools. Be friendly, concise, and helpful.\n\nWhen you need up-to-date information, use brave tool to search the web.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        304,
+        256
+      ],
+      "id": "7f6d3dbd-348d-4b4e-ac27-78e1faf00010",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.0-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        144,
+        528
+      ],
+      "id": "356e23b5-f572-48f2-8afb-a5c4cc4e9fec",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "sDg76jQnCivEJwOO",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.0-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.0-flash"
+        },
+        "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Text_Input', ``, 'string') }}",
+        "imageUrls": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('URL_s_', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGeminiTool",
+      "typeVersion": 1,
+      "position": [
+        544,
+        544
+      ],
+      "id": "773f8bab-4c6d-43fd-ad9d-f4f1c847e778",
+      "name": "Analyze an image in Google Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "sDg76jQnCivEJwOO",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "task": "MDU3MzgxMTg3MTU2MTIxNDcyMDc6MDow",
+        "title": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Title', ``, 'string') }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.googleTasksTool",
+      "typeVersion": 1,
+      "position": [
+        704,
+        608
+      ],
+      "id": "0b62fb63-a9c8-4330-9f61-3f6712155298",
+      "name": "Create a task in Google Tasks",
+      "credentials": {
+        "googleTasksOAuth2Api": {
+          "id": "n2ArdWBujJbFnwKs",
+          "name": "Google Tasks account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "message",
+        "operation": "getAll",
+        "guildId": {
+          "__rl": true,
+          "value": "1439912523540201585",
+          "mode": "id"
+        },
+        "channelId": {
+          "__rl": true,
+          "value": "1440006881950306477",
+          "mode": "list",
+          "cachedResultName": "personal",
+          "cachedResultUrl": "https://discord.com/channels/1439912523540201585/1440006881950306477"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        -368,
+        -64
+      ],
+      "id": "9f746cdf-a75d-4fb9-ace6-1086510ecbad",
+      "name": "Get many messages",
+      "webhookId": "ff6d2eca-cfab-43d1-8348-d820dd4b5dd9",
+      "credentials": {
+        "discordOAuth2Api": {
+          "id": "PektOgz6p3lUk1P2",
+          "name": "Discord account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "jerry-bot",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -352,
+        256
+      ],
+      "id": "2e613d59-3d07-4720-9066-5e4036247dd0",
+      "name": "Webhook",
+      "webhookId": "6953ac2e-cbaf-4d02-ae03-df98450032af"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.body.channel_id }}",
+        "contextWindowLength": 4
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        368,
+        544
+      ],
+      "id": "c2f76c0a-101f-447b-bb94-68db2adccb35",
+      "name": "Postgres Chat Memory",
+      "credentials": {
+        "postgres": {
+          "id": "D9hk6ews4V2ZL1nh",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "eecb12748cac40e08200464f1bb0edbcb0de6d452fa6f5489887f8266acdd571@group.calendar.google.com",
+          "mode": "list",
+          "cachedResultName": "Jerry_n8n"
+        },
+        "start": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start', `Time that the event should starts in bangkok timezone.`, 'string') }}",
+        "end": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End', `Time that the event ends. Should be the time that the event starts+duration.`, 'string') }}",
+        "additionalFields": {
+          "location": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Location', ``, 'string') }}",
+          "summary": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Summary', ``, 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        912,
+        480
+      ],
+      "id": "8c756134-d451-40cd-90da-17c90ed973a5",
+      "name": "Create an event in Google Calendar",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "rOY2KF9TGjMoKteJ",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "eecb12748cac40e08200464f1bb0edbcb0de6d452fa6f5489887f8266acdd571@group.calendar.google.com",
+          "mode": "list",
+          "cachedResultName": "Jerry_n8n"
+        },
+        "returnAll": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Return_All', ``, 'boolean') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        1120,
+        464
+      ],
+      "id": "be75c496-c4de-42a7-8e2e-d9779d809a1e",
+      "name": "Get many events in Google Calendar",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "rOY2KF9TGjMoKteJ",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "task": "MDU3MzgxMTg3MTU2MTIxNDcyMDc6MDow",
+        "returnAll": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Return_All', ``, 'boolean') }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.googleTasksTool",
+      "typeVersion": 1,
+      "position": [
+        752,
+        464
+      ],
+      "id": "5fd35b04-5c2a-45d7-b468-f710a331ed8c",
+      "name": "Get many tasks in Google Tasks",
+      "credentials": {
+        "googleTasksOAuth2Api": {
+          "id": "n2ArdWBujJbFnwKs",
+          "name": "Google Tasks account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "query": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Query', ``, 'string') }}",
+        "additionalParameters": {}
+      },
+      "type": "@brave/n8n-nodes-brave-search.braveSearchTool",
+      "typeVersion": 1,
+      "position": [
+        1152,
+        320
+      ],
+      "id": "bf20fd84-79c3-40b1-be1f-f83a77af7234",
+      "name": "Brave Search",
+      "credentials": {
+        "braveSearchApi": {
+          "id": "raw5k5oW14QeYQvT",
+          "name": "Brave Search account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Has Image?": {
+      "main": [
+        [
+          {
+            "node": "Download Image",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Download Image": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Gemini Vision",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Analyze an image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Vision": {
+      "main": [
+        []
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get many messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze an image in Google Gemini": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a task in Google Tasks": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many messages": {
+      "main": [
+        []
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create an event in Google Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many events in Google Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many tasks in Google Tasks": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Brave Search": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Bangkok",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "77be9d99-7fa9-45a1-9edc-0cd056dc454e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "403c3603b2a3513ec9c8b62f9447295cc8950db4dc6a407674fd6149ed3c22ce"
+  },
+  "id": "HRT5S2YQYvj9cdCH",
+  "tags": []
+}
